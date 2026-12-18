@@ -1,0 +1,29 @@
+[project]
+name = "utl-api"
+version = "0.1.0"
+description = "UTL-WhatsAgent FastAPI service (admin + tenant APIs)."
+requires-python = ">=3.12"
+dependencies = [
+    "utl-shared[observability]",  # resolved via workspace source in root pyproject.toml
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pyjwt[crypto]>=2.9",
+    "argon2-cffi>=23.1",
+    "email-validator>=2.2",
+    "httpx>=0.27",  # used by starlette TestClient and internal HTTP calls
+    "aioboto3>=13.0",  # S3/MinIO async client for KB uploads
+    "aio-pika>=9.4",  # publishes to `kb.ingest` on document create
+    "apscheduler>=3.10",  # Phase 12 rollup + invoice + partition-roll cron
+    "redis>=5.0",  # Phase 12 rate limiter (async client)
+]
+
+# This service is a deploy unit, not a distributable library. `package = false` tells uv
+# to track dependencies (they land in the workspace lockfile + venv) without building or
+# editable-installing the service itself — which would create a top-level `app` module
+# collision with ai-worker in the shared venv.
+#
+# The service is run in dev via `uv run python -m app.main` from `services/api/`, and in
+# production via the Dockerfile which sets WORKDIR to /app/services/api.
+[tool.uv]
+package = false
